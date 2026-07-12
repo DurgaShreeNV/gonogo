@@ -122,7 +122,7 @@ Click **Next** → **Create**.
 
 **`SLACK_USER_TOKEN`** (enables internal Slack history search — see "Technologies used" below for why this needs a user token, not a bot token):
 1. **OAuth & Permissions** → scroll to **User Token Scopes** (a separate section from the Bot Token Scopes you already have) → **Add an OAuth Scope** → add `search:read.public`.
-2. Scroll to the top of that page → click **reinstall your app** (Slack requires this any time a scope is added) → **Allow**. Note: Ensure that the installation is done correctly, you'll be asked to install it in your workspaceName, basically clicks on install buttons until you see "Installed app settings" which shows you two tokens, one is User OAuth Token and the other one is Bot User OAuth Token. Just copy paste the User OAuth Token for this env variable, this is what is said in the following point. 
+2. Scroll to the top of that page → click **reinstall your app** (Slack requires this any time a scope is added) → **Allow**. Note: Ensure that the installation is done correctly, you'll be asked to install it in your workspaceName, basically click on install buttons until you see "Installed app settings" which shows you two tokens, one is User OAuth Token and the other one is Bot User OAuth Token. Just copy paste the User OAuth Token to this env variable, this is what is said in the following point. 
 3. Back on the **OAuth & Permissions** page, copy the **User OAuth Token** (starts with `xoxp-`) — it'll appear now that a user scope exists.
 
 ### 4. Invite the bot to a channel
