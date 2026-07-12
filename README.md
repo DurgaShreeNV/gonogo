@@ -75,28 +75,73 @@ bun install
 ```
 
 ### 2. Create your Slack app
-Create an app at [api.slack.com/apps](https://api.slack.com/apps) with:
-- **Socket Mode** enabled
-- A slash command: `/gonogo`
-- **Bot Token Scopes**: `commands`, `chat:write`, `files:write`, `channels:history`, `groups:history`
-- **User Token Scopes**: `search:read.public` (required for the Real-Time Search API — add this under a separate "User Token Scopes" section, then reinstall the app)
-- An **App-Level Token** with the `connections:write` scope (for Socket Mode)
 
-### 3. Configure environment variables
-Copy `.env.example` to `.env` and fill in:
+Go to [api.slack.com/apps](https://api.slack.com/apps) → **Create New App** → **From an app manifest** → pick the workspace you'll test in → paste this manifest under yaml: 
+
+```yaml
+display_information:
+  name: GoNoGo
+  description: AI Red Team for Slack — argues the counter-case before you ship
+  background_color: "#8B0000"
+features:
+  bot_user:
+    display_name: GoNoGo
+    always_online: true
+  slash_commands:
+    - command: /gonogo
+      description: Evaluate an idea, red-team it, or freeze the decision
+      usage_hint: "[idea text] | redteam | approve"
+      should_escape: false
+oauth_config:
+  scopes:
+    bot:
+      - commands
+      - chat:write
+      - channels:history
+      - groups:history
+      - files:write
+settings:
+  event_subscriptions:
+    bot_events:
+      - message.channels
+  interactivity:
+    is_enabled: true
+  socket_mode_enabled: true
+  token_rotation_enabled: false
+```
+
+Click **Next** → **Create**.
+
+### 3. Get your four tokens
+
+**`SLACK_APP_TOKEN`** — Settings → **Basic Information** → scroll to **App-Level Tokens** → **Generate Token and Scopes** → name it anything → add scope `connections:write` → **Generate**. Copy the token (starts with `xapp-`).
+
+**`SLACK_BOT_TOKEN`** — Settings → **Install App** → **Install to Workspace** → **Allow**. Copy the **Bot User OAuth Token** (starts with `xoxb-`).
+
+**`SLACK_SIGNING_SECRET`** — Settings → **Basic Information** → **App Credentials** → copy the **Signing Secret**.
+
+**`SLACK_USER_TOKEN`** (enables internal Slack history search — see "Technologies used" below for why this needs a user token, not a bot token):
+1. **OAuth & Permissions** → scroll to **User Token Scopes** (a separate section from the Bot Token Scopes you already have) → **Add an OAuth Scope** → add `search:read.public`.
+2. Scroll to the top of that page → click **reinstall your app** (Slack requires this any time a scope is added) → **Allow**. Note: Ensure that the installation is done correctly, you'll be asked to install it in your workspaceName, basically clicks on install buttons until you see "Installed app settings" which shows you two tokens, one is User OAuth Token and the other one is Bot User OAuth Token. Just copy paste the User OAuth Token for this env variable, this is what is said in the following point. 
+3. Back on the **OAuth & Permissions** page, copy the **User OAuth Token** (starts with `xoxp-`) — it'll appear now that a user scope exists.
+
+### 4. Invite the bot to a channel
+In Slack, in whichever channel you want to test in: `/invite @GoNoGo`
+
+### 5. Fill in `.env`
 ```
 ANTHROPIC_API_KEY=""
 SLACK_BOT_TOKEN="xoxb-..."
 SLACK_APP_TOKEN="xapp-..."
 SLACK_SIGNING_SECRET=""
-SLACK_USER_TOKEN="xoxp-..."   # enables internal Slack history search
+SLACK_USER_TOKEN="xoxp-..."
 ```
 
-### 4. Run it
+### 6. Run it
 ```bash
 bun run dev:slack
 ```
-You should see `⚡️ GoNoGo is running (Socket Mode)`. Invite the bot to a channel (`/invite @GoNoGo`) and try `/gonogo <your idea>`.
+You should see `⚡️ GoNoGo is running (Socket Mode)`. Try `/gonogo <your idea>` in the channel you invited it to.
 
 ### CLI (no Slack needed)
 For quick testing of the core logic in isolation:
@@ -118,4 +163,4 @@ bun run packages/cli/src/index.ts redteam "your idea here"
 ## Known limitations
 
 - State (the "active idea" per channel) is kept in memory, not a database — one active idea per channel at a time. Running a new `/gonogo <idea>` before freezing the previous one overwrites its state.
-- The Real-Time Search API only surfaces results from **public channels** the bot's user token can see.
+- The Real-Time Search API only surfaces results from **public channels** the bot's user token can see, and explicitly filters out GoNoGo's own past messages to avoid citing its own prior output as if it were real discussion.
