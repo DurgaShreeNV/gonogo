@@ -125,8 +125,7 @@ Click **Next** → **Create**.
 2. Scroll to the top of that page → click **reinstall your app** (Slack requires this any time a scope is added) → **Allow**. Note: Ensure that the installation is done correctly, you'll be asked to install it in your workspaceName, basically click on install buttons until you see "Installed app settings" which shows you two tokens, one is User OAuth Token and the other one is Bot User OAuth Token. Just copy paste the User OAuth Token to this env variable, this is what is said in the following point. 
 3. Back on the **OAuth & Permissions** page, copy the **User OAuth Token** (starts with `xoxp-`) — it'll appear now that a user scope exists.
 
-### 4. Invite the bot to a channel
-In Slack, in whichever channel you want to test in: `/invite @GoNoGo`
+**`ANTHROPIC_API_KEY`** — Add your ANTHROPIC_API_KEY
 
 ### 5. Fill in `.env`
 ```
@@ -141,14 +140,7 @@ SLACK_USER_TOKEN="xoxp-..."
 ```bash
 bun run dev:slack
 ```
-You should see `⚡️ GoNoGo is running (Socket Mode)`. Try `/gonogo <your idea>` in the channel you invited it to.
-
-### CLI (no Slack needed)
-For quick testing of the core logic in isolation:
-```bash
-bun run packages/cli/src/index.ts evaluate "your idea here"
-bun run packages/cli/src/index.ts redteam "your idea here"
-```
+You should see `⚡️ GoNoGo is running (Socket Mode)`. Then go to your workspace, open a channel, have a conversation with your team on an idea if you'd like to, and then invite GoNoGo or you can directly invite GoNoGo without any prior conversations: `/invite @gonogo`. Try `/gonogo <your idea>` in the channel you invited it to. Next try `/gonogo redteam` and finally `/gonogo approve`
 
 ---
 
