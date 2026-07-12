@@ -1,0 +1,10 @@
+{
+    "name": "gonogo-workspace",
+    "private": true, 
+    "type": "module", 
+    "workspaces": ["packages/*"],
+    "scripts": {
+        "dev:cli": "bun run packages/cli/src/index.ts",
+        "dev:slack": "bun run packages/slack/src/app.ts"
+    }
+}

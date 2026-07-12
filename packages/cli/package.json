@@ -1,0 +1,13 @@
+{
+    "name": "gonogo",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "commander": "^15.0.0",
+        "@gonogo/core": "workspace:*"
+    },
+    "devDependencies": {
+        "@types/node": "^26.1.1"
+    }
+}
